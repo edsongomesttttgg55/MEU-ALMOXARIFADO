@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comparador de Preços - Distribuidoras</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --best-bg: #dcfce7;
+      --best-border: #22c55e;
+      --best-text: #15803d;
+      --danger: #dc2626;
+      --radius: 12px;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 50px;
+    }
+
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .container {
+      max-width: 1250px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    /* Layout Principal */
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .layout-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    /* Botões */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-outline {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      font-size: 0.82rem;
+      padding: 7px 12px;
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.2); }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    /* Preview da Imagem no Cadastro */
+    .img-preview-box {
+      width: 100%;
+      height: 120px;
+      border: 2px dashed #cbd5e1;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #f8fafc;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .img-preview-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    /* Lista de Distribuidoras (Tags) */
+    .dist-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .dist-tag {
+      background: #e2e8f0;
+      color: #1e293b;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dist-tag button {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    /* Barra de Busca */
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .search-bar input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    /* Cards de Produtos Comparados */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 18px;
+    }
+
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .product-header {
+      display: flex;
+      gap: 14px;
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+      background: #ffffff;
+    }
+
+    .product-img {
+      width: 72px;
+      height: 72px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .product-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .product-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .product-best-summary {
+      margin-top: 4px;
+      font-size: 0.85rem;
+      color: var(--best-text);
+      font-weight: 600;
+    }
+
+    .price-list {
+      padding: 12px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    /* Destaque para o mais barato */
+    .price-row.cheapest {
+      background: var(--best-bg);
+      border-color: var(--best-border);
+      color: var(--best-text);
+      font-weight: 700;
+    }
+
+    .badge-best {
+      background: var(--best-text);
+      color: #fff;
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      margin-left: 6px;
+    }
+
+    .price-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-icon {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      opacity: 0.7;
+    }
+    .btn-icon:hover { opacity: 1; }
+
+    .product-footer {
+      padding: 10px 16px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px dashed #cbd5e1;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+      z-index: 999;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🏷️ Comparador de Preços - Distribuidoras</h1>
+  <div class="header-actions">
+    <button class="btn btn-outline" onclick="exportarCSV()">📊 Exportar Tabela (Excel)</button>
+    <button class="btn btn-outline" onclick="fazerBackup()">💾 Salvar Backup</button>
+    <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">📂 Restaurar Backup</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="restaurarBackup(event)" />
+  </div>
+</header>
+
+<div class="container">
+  <div class="layout-grid">
+    
+    <!-- COLUNA ESQUERDA: CADASTROS -->
+    <div>
+      <!-- 1. Cadastrar Distribuidora -->
+      <div class="card">
+        <h2>1. Distribuidoras</h2>
+        <form onsubmit="adicionarDistribuidora(event)" style="display:flex; gap:8px;">
+          <input type="text" id="nova-dist" placeholder="Nome da distribuidora..." required />
+          <button type="submit" class="btn btn-primary" style="width:auto;">+</button>
+        </form>
+        <div class="dist-tags" id="lista-distribuidoras"></div>
+      </div>
+
+      <!-- 2. Cadastrar / Atualizar Preço de Produto -->
+      <div class="card">
+        <h2>2. Lançar Produto e Preço</h2>
+        <form id="form-preco" onsubmit="salvarCotacao(event)">
+          <div class="form-group">
+            <label for="prod-nome">Nome do Produto *</label>
+            <input type="text" id="prod-nome" list="sugestoes-produtos" required placeholder="Ex: Coca-Cola 2L, Arroz 5kg..." onchange="verificarProdutoExistente()" />
+            <datalist id="sugestoes-produtos"></datalist>
+          </div>
+
+          <div class="form-group">
+            <label for="prod-dist">Distribuidora *</label>
+            <select id="prod-dist" required>
+              <option value="">Selecione a distribuidora...</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="prod-valor">Valor (R$) *</label>
+            <input type="number" id="prod-valor" step="0.01" min="0.01" required placeholder="Ex: 8.50" />
+          </div>
+
+          <div class="form-group">
+            <label for="prod-img-file">Foto do Produto (Opcional)</label>
+            <input type="file" id="prod-img-file" accept="image/*" onchange="processarImagem(event)" />
+            <input type="url" id="prod-img-url" placeholder="Ou cole o link (URL) da imagem..." style="margin-top:6px;" oninput="previewUrlImagem()" />
+            <div class="img-preview-box" id="img-preview">
+              Sem imagem selecionada
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Salvar Preço</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- COLUNA DIREITA: COMPARAÇÃO -->
+    <div>
+      <div class="search-bar">
+        <input type="text" id="busca-produto" placeholder="🔍 Pesquisar produto pelo nome..." oninput="renderizarProdutos()" />
+        <select id="filtro-distribuidora" style="width:auto; min-width:200px;" onchange="renderizarProdutos()">
+          <option value="TODAS">Onde está mais barato: Todas</option>
+        </select>
+      </div>
+
+      <div id="container-produtos" class="products-grid"></div>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  // Dados salvos no navegador
+  let distribuidoras = JSON.parse(localStorage.getItem('comp_distribuidoras')) || ['Distribuidora Alpha', 'Atacadão Central'];
+  let produtos = JSON.parse(localStorage.getItem('comp_produtos')) || [];
+  let imagemAtualBase64 = '';
+
+  const IMAGEM_PADRAO = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23f1f5f9'/%3E%3Ctext x='50' y='55' font-size='35' text-anchor='middle' fill='%2394a3b8'%3E📦%3C/text%3E%3C/svg%3E";
+
+  window.addEventListener('DOMContentLoaded', () => {
+    atualizarTudo();
+  });
+
+  function salvarNoNavegador() {
+    localStorage.setItem('comp_distribuidoras', JSON.stringify(distribuidoras));
+    localStorage.setItem('comp_produtos', JSON.stringify(produtos));
+    atualizarTudo();
+  }
+
+  function mostrarToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function formatarMoeda(valor) {
+    return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  // --- GERENCIAR DISTRIBUIDORAS ---
+  function adicionarDistribuidora(e) {
+    e.preventDefault();
+    const input = document.getElementById('nova-dist');
+    const nome = input.value.trim();
+    if (!nome) return;
+
+    if (distribuidoras.some(d => d.toLowerCase() === nome.toLowerCase())) {
+      alert('Essa distribuidora já está cadastrada.');
+      return;
+    }
+
+    distribuidoras.push(nome);
+    input.value = '';
+    salvarNoNavegador();
+    mostrarToast(`Distribuidora "${nome}" adicionada!`);
+  }
+
+  function removerDistribuidora(nome) {
+    if (confirm(`Remover "${nome}" da lista de distribuidoras?`)) {
+      distribuidoras = distribuidoras.filter(d => d !== nome);
+      salvarNoNavegador();
+    }
+  }
+
+  // --- MANIPULAÇÃO DE IMAGEM (Redimensiona para não pesar o navegador) ---
+  function processarImagem(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const MAX_SIZE = 220;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height && width > MAX_SIZE) {
+          height *= MAX_SIZE / width;
+          width = MAX_SIZE;
+        } else if (height > MAX_SIZE) {
+          width *= MAX_SIZE / height;
+          height = MAX_SIZE;
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+
+        imagemAtualBase64 = canvas.toDataURL('image/jpeg', 0.8);
+        document.getElementById('prod-img-url').value = '';
+        atualizarPreview(imagemAtualBase64);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function previewUrlImagem() {
+    const url = document.getElementById('prod-img-url').value.trim();
+    imagemAtualBase64 = '';
+    document.getElementById('prod-img-file').value = '';
+    atualizarPreview(url);
+  }
+
+  function atualizarPreview(src) {
+    const box = document.getElementById('img-preview');
+    if (src) {
+      box.innerHTML = `<img src="${src}" alt="Preview" onerror="this.parentElement.innerHTML='Imagem inválida'" />`;
+    } else {
+      box.innerHTML = 'Sem imagem selecionada';
+    }
+  }
+
+  function verificarProdutoExistente() {
+    const nome = document.getElementById('prod-nome').value.trim().toLowerCase();
+    const existente = produtos.find(p => p.nome.toLowerCase() === nome);
+    if (existente && existente.imagem) {
+      atualizarPreview(existente.imagem);
+    }
+  }
+
+  // --- SALVAR PRODUTO E PREÇO ---
+  function salvarCotacao(e) {
+    e.preventDefault();
+    const nome = document.getElementById('prod-nome').value.trim();
+    const dist = document.getElementById('prod-dist').value;
+    const valor = parseFloat(document.getElementById('prod-valor').value);
+    const urlImg = document.getElementById('prod-img-url').value.trim();
+    const imagemFinal = imagemAtualBase64 || urlImg;
+
+    if (!nome || !dist || isNaN(valor)) return;
+
+    // Procura se o produto já existe (ignorando maiúsculas/minúsculas)
+    let produto = produtos.find(p => p.nome.toLowerCase() === nome.toLowerCase());
+
+    if (!produto) {
+      produto = {
+        id: Date.now().toString(),
+        nome: nome,
+        imagem: imagemFinal || '',
+        precos: []
+      };
+      produtos.push(produto);
+    } else {
+      // Atualiza imagem se o usuário enviou uma nova
+      if (imagemFinal) {
+        produto.imagem = imagemFinal;
+      }
+    }
+
+    // Atualiza ou adiciona o preço para aquela distribuidora
+    const precoExistente = produto.precos.find(pr => pr.distribuidora === dist);
+    const dataHoje = new Date().toLocaleDateString('pt-BR');
+
+    if (precoExistente) {
+      precoExistente.valor = valor;
+      precoExistente.data = dataHoje;
+    } else {
+      produto.precos.push({
+        distribuidora: dist,
+        valor: valor,
+        data: dataHoje
+      });
+    }
+
+    // Limpa formulário
+    document.getElementById('prod-valor').value = '';
+    document.getElementById('prod-img-file').value = '';
+    document.getElementById('prod-img-url').value = '';
+    imagemAtualBase64 = '';
+    atualizarPreview('');
+
+    salvarNoNavegador();
+    mostrarToast(`Preço de "${produto.nome}" salvo!`);
+  }
+
+  function removerPreco(produtoId, distribuidora) {
+    const prod = produtos.find(p => p.id === produtoId);
+    if (!prod) return;
+    prod.precos = prod.precos.filter(pr => pr.distribuidora !== distribuidora);
+    if (prod.precos.length === 0) {
+      produtos = produtos.filter(p => p.id !== produtoId);
+    }
+    salvarNoNavegador();
+    mostrarToast('Cotação removida.');
+  }
+
+  function excluirProduto(produtoId) {
+    if (confirm('Excluir este produto e todos os seus preços?')) {
+      produtos = produtos.filter(p => p.id !== produtoId);
+      salvarNoNavegador();
+    }
+  }
+
+  function preencherParaEditar(nomeProduto, distribuidora, valorAtual) {
+    document.getElementById('prod-nome').value = nomeProduto;
+    document.getElementById('prod-dist').value = distribuidora;
+    document.getElementById('prod-valor').value = valorAtual;
+    document.getElementById('prod-valor').focus();
+    verificarProdutoExistente();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // --- RENDERIZAÇÃO ---
+  function atualizarTudo() {
+    renderizarDistribuidoras();
+    renderizarProdutos();
+  }
+
+  function renderizarDistribuidoras() {
+    const container = document.getElementById('lista-distribuidoras');
+    const selectForm = document.getElementById('prod-dist');
+    const selectFiltro = document.getElementById('filtro-distribuidora');
+
+    const valorFormAtual = selectForm.value;
+    const valorFiltroAtual = selectFiltro.value;
+
+    container.innerHTML = distribuidoras.map(d => `
+      <span class="dist-tag">
+        ${d}
+        <button type="button" onclick="removerDistribuidora('${d}')" title="Remover">&times;</button>
+      </span>
+    `).join('');
+
+    selectForm.innerHTML = '<option value="">Selecione a distribuidora...</option>' +
+      distribuidoras.map(d => `<option value="${d}">${d}</option>`).join('');
+
+    selectFiltro.innerHTML = '<option value="TODAS">Onde está mais barato: Todas</option>' +
+      distribuidoras.map(d => `<option value="${d}">Mais barato em: ${d}</option>`).join('');
+
+    selectForm.value = valorFormAtual;
+    selectFiltro.value = valorFiltroAtual || 'TODAS';
+
+    // Atualiza sugestões de nomes de produtos
+    const datalist = document.getElementById('sugestoes-produtos');
+    datalist.innerHTML = produtos.map(p => `<option value="${p.nome}">`).join('');
+  }
+
+  function renderizarProdutos() {
+    const container = document.getElementById('container-produtos');
+    const termoBusca = document.getElementById('busca-produto').value.toLowerCase();
+    const filtroDist = document.getElementById('filtro-distribuidora').value;
+
+    const filtrados = produtos.filter(p => {
+      const matchNome = p.nome.toLowerCase().includes(termoBusca);
+      if (!matchNome) return false;
+
+      if (filtroDist !== 'TODAS' && p.precos.length > 0) {
+        const ordenado = [...p.precos].sort((a, b) => a.valor - b.valor);
+        return ordenado[0].distribuidora === filtroDist;
+      }
+      return true;
+    });
+
+    if (filtrados.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          <h3>Nenhum produto encontrado</h3>
+          <p style="margin-top:6px;">Cadastre um produto e os valores das distribuidoras ao lado para comparar automaticamente.</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = filtrados.map(prod => {
+      // Ordena do mais barato para o mais caro
+      const precosOrdenados = [...prod.precos].sort((a, b) => a.valor - b.valor);
+      const maisBarato = precosOrdenados[0];
+      const maisCaro = precosOrdenados[precosOrdenados.length - 1];
+      const economia = maisCaro.valor - maisBarato.valor;
+
+      const imgSrc = prod.imagem || IMAGEM_PADRAO;
+
+      const listaPrecosHTML = precosOrdenados.map((item, index) => {
+        const isCheapest = index === 0;
+        return `
+          <div class="price-row ${isCheapest ? 'cheapest' : ''}">
+            <div>
+              <span>${item.distribuidora}</span>
+              ${isCheapest ? '<span class="badge-best">Mais Barato</span>' : ''}
+              <div style="font-size:0.72rem; opacity:0.75;">Atualizado em ${item.data || '-'}</div>
+            </div>
+            <div class="price-actions">
+              <span style="font-size:1rem;">${formatarMoeda(item.valor)}</span>
+              <button class="btn-icon" title="Editar preço" onclick="preencherParaEditar('${prod.nome.replace(/'/g, "\\'")}', '${item.distribuidora.replace(/'/g, "\\'")}', ${item.valor})">✏️</button>
+              <button class="btn-icon" title="Remover cotação" onclick="removerPreco('${prod.id}', '${item.distribuidora.replace(/'/g, "\\'")}')">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="product-card">
+          <div class="product-header">
+            <img src="${imgSrc}" alt="${prod.nome}" class="product-img" onerror="this.src='${IMAGEM_PADRAO}'" />
+            <div class="product-info">
+              <div class="product-title">${prod.nome}</div>
+              <div class="product-best-summary">
+                🏆 Melhor: ${maisBarato.distribuidora} (${formatarMoeda(maisBarato.valor)})
+              </div>
+              ${economia > 0 ? `<div style="font-size:0.78rem; color:#64748b;">Economia de ${formatarMoeda(economia)} em relação à mais cara</div>` : ''}
+            </div>
+          </div>
+
+          <div class="price-list">
+            ${listaPrecosHTML}
+          </div>
+
+          <div class="product-footer">
+            <span>${precosOrdenados.length} ${precosOrdenados.length === 1 ? 'cotação' : 'cotações'}</span>
+            <button class="btn-icon" style="color:var(--danger); font-weight:600;" onclick="excluirProduto('${prod.id}')">Excluir produto</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // --- EXPORTAR EXCEL (CSV) E BACKUP ---
+  function exportarCSV() {
+    if (produtos.length === 0) {
+      alert('Cadastre produtos antes de exportar.');
+      return;
+    }
+
+    let csv = '\uFEFFProduto;Melhor Distribuidora;Menor Preco;Todas as Cotacoes\n';
+    produtos.forEach(p => {
+      const ord = [...p.precos].sort((a, b) => a.valor - b.valor);
+      const melhor = ord[0];
+      const resumo = ord.map(o => `${o.distribuidora}: R$ ${o.valor.toFixed(2).replace('.', ',')}`).join(' | ');
+      csv += `"${p.nome}";"${melhor.distribuidora}";${melhor.valor.toFixed(2).replace('.', ',')};"${resumo}"\n`;
+    });
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `comparativo_precos_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function fazerBackup() {
+    const dados = { distribuidoras, produtos };
+    const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `backup_precos_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    mostrarToast('Backup salvo!');
+  }
+
+  function restaurarBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const dados = JSON.parse(e.target.result);
+        if (Array.isArray(dados.distribuidoras) && Array.isArray(dados.produtos)) {
+          distribuidoras = dados.distribuidoras;
+          produtos = dados.produtos;
+          salvarNoNavegador();
+          mostrarToast('Backup restaurado com sucesso!');
+        } else {
+          alert('Arquivo inválido.');
+        }
+      } catch {
+        alert('Erro ao ler backup.');
+      }
+      event.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+</script>
+</body>
+</html>
